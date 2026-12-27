@@ -50,6 +50,7 @@ class TranscriberConfigRequest(BaseModel):
 
 AVAILABLE_TRANSCRIBER_TYPES = [
     {"value": "fast-whisper", "label": "Faster Whisper（本地）"},
+    {"value": "funasr", "label": "FunASR · SenseVoice（本机服务）"},
     {"value": "bcut", "label": "必剪（在线）"},
     {"value": "kuaishou", "label": "快手（在线）"},
     {"value": "groq", "label": "Groq（在线）"},

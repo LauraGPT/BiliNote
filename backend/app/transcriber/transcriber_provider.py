@@ -17,6 +17,7 @@ class TranscriberType(str, Enum):
     BCUT = "bcut"
     KUAISHOU = "kuaishou"
     GROQ = "groq"
+    FUNASR = "funasr"
 
 # 在 Apple 平台尝试导入 MLX Whisper（不再依赖环境变量，支持前端动态切换）
 MLX_WHISPER_AVAILABLE = False
@@ -37,6 +38,7 @@ _transcribers = {
     TranscriberType.BCUT: None,
     TranscriberType.KUAISHOU: None,
     TranscriberType.GROQ: None,
+    TranscriberType.FUNASR: None,
 }
 
 # Cache instances together with their constructor configuration. The
@@ -88,7 +90,7 @@ def get_transcriber(transcriber_type="fast-whisper", model_size=None, device="cu
     获取指定类型的转录器实例
 
     参数:
-        transcriber_type: 支持 "fast-whisper", "mlx-whisper", "bcut", "kuaishou", "groq"
+        transcriber_type: 支持 "fast-whisper", "mlx-whisper", "bcut", "kuaishou", "groq", "funasr"
         model_size: 模型大小，适用于 whisper 类；未提供时才读取环境变量默认值
         device: 设备类型（如 cuda / cpu），仅 whisper 使用
 
@@ -123,6 +125,10 @@ def get_transcriber(transcriber_type="fast-whisper", model_size=None, device="cu
 
     elif transcriber_enum == TranscriberType.KUAISHOU:
         return get_kuaishou_transcriber()
+
+    elif transcriber_enum == TranscriberType.FUNASR:
+        from app.transcriber.funasr import FunASRTranscriber
+        return _init_transcriber(TranscriberType.FUNASR, FunASRTranscriber)
 
     elif transcriber_enum == TranscriberType.GROQ:
         return get_groq_transcriber()

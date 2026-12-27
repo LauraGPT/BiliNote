@@ -75,7 +75,7 @@ BiliNote 是一个开源的 AI 视频笔记助手，支持通过哔哩哔哩、Y
 - 支持多模态视频理解
 - 支持多版本记录保留
 - 支持自行配置 GPT 大模型（OpenAI、DeepSeek、Qwen 等）
-- 本地模型音频转写（支持 Fast-Whisper、MLX-Whisper、Groq、BCut）
+- 本地模型音频转写（支持 Fast-Whisper、MLX-Whisper、[FunASR](#funasr)、Groq、BCut）
 - GPT 大模型总结视频内容
 - 自动生成结构化 Markdown 笔记
 - 可选插入截图（自动截取）
@@ -288,6 +288,20 @@ pnpm dev
 ```
 
 访问：`http://localhost:3015`
+
+### FunASR
+
+要给普通话或粤语视频做笔记，可在后端所在机器用单独的 Python 环境[安装 FunASR](https://github.com/modelscope/FunASR/blob/main/docs/agent_integration_zh.md#http-服务)，启动 SenseVoice 并保持运行。
+
+```bash
+funasr-server --host 127.0.0.1 --device cpu --model sensevoice --port 8000
+```
+
+在「设置 → 音频转写配置」选择「FunASR · SenseVoice（本机服务）」并保存。上传一段没有字幕的本地短视频，打开转写结果核对文字和时间轴。SenseVoice 的时间段可能是估算值，短片可能只显示一段。已有平台字幕可能优先使用。
+
+- 音频转写仅走回环地址，无需 API Key，也不会套用代理。生成笔记仍会把转写内容交给你选择的语言模型。
+- 若端口冲突，修改命令的 `--port` 并将后端环境变量 `FUNASR_PORT` 设为同一端口，再重启后端。
+- 在本仓库的 Docker Compose 中，`127.0.0.1` 指向后端容器。可让运行上述命令的独立服务用 `network_mode: service:backend` 共享后端网络，无需对外映射识别端口。
 
 ## ⚙️ 依赖说明
 
